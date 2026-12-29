@@ -1,0 +1,30 @@
+name: Build Shadow Fighter PSP
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install PSPDEV
+        uses: pspdev/pspdev-docker@latest
+
+      - name: Extract game ZIP
+        run: |
+          unzip -o "SHADOW FIGHTER PSP-main.zip" -d game
+
+      - name: Build EBOOT
+        run: |
+          cd game
+          find . -name Makefile -execdir make clean all \;
+
+      - name: Upload EBOOT
+        uses: actions/upload-artifact@v4
+        with:
+          name: Shadow-Fighter-EBOOT
+          path: game/**/EBOOT.PBP
